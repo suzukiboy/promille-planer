@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datenschutz · Promille-Planer</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(fonts/figtree-400.woff2) format("woff2")}@font-face{font-family:Figtree;font-weight:600;font-display:swap;src:url(fonts/figtree-600.woff2) format("woff2")}@font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-600.woff2) format("woff2")}:root{color-scheme:light dark;--bg:light-dark(#f7f1d8,#0f2820);--card:light-dark(#fffcef,#16382d);--line:light-dark(#ddd09e,#2e5a49);--ink:light-dark(#14342a,#f7efcf);--mute:light-dark(#4d675c,#b8ccb9);--acc:light-dark(#c42a62,#ff7fa6);--mark:light-dark(#ffe58a,#6b5600)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:20px max(16px,4vw) 64px}
+h1{font:600 clamp(32px,7vw,44px)/1.05 Outfit,Figtree,sans-serif;letter-spacing:-.02em;margin:18px 0 8px;text-wrap:balance}
+h2{font:600 20px/1.25 Outfit,Figtree,sans-serif;margin:30px 0 6px}
+a{color:var(--acc);text-underline-offset:3px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+mark{background:var(--mark);color:inherit;padding:0 4px;border-radius:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:18px}
+.mute{color:var(--mute);margin:0}
+ul{padding-left:20px}
+li{margin:4px 0}
+section[lang=en]{margin-top:44px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body><main>
+<a class="back" href="./">← Zurück zur App · Back to the app</a>
+<h1>Datenschutzerklärung</h1>
+<p class="mute">Stand: November 2026</p>
+<p class="card"><mark>Vor dem Teilen ausfüllen:</mark> Verantwortliche Person eintragen und die Supabase-Region prüfen, dann diesen Hinweis löschen.</p>
+<h2>Kurz gesagt</h2>
+<ul>
+<li>Deine Angaben (Geschlecht, Alter, Größe, Gewicht, Getränke) bleiben in deinem Browser auf deinem Gerät.</li>
+<li>Es gibt keine Cookies, kein Tracking und keine Werbung.</li>
+<li>Nur wenn du ausdrücklich zustimmst, sendet die App anonyme Statistikdaten, ohne Namen und ohne Kennung.</li>
+</ul>
+<h2>Verantwortlich</h2>
+<p><mark>Vor- und Nachname</mark>, <mark>Adresse</mark>, E-Mail: <mark>deine@e-mail.at</mark></p>
+<h2>1. Speicherung auf deinem Gerät</h2>
+<p>Damit die App funktioniert, speichert sie dein Profil, den aktuellen Abend, deine Sprache und deine Einstellungen im lokalen Speicher deines Browsers. Diese Daten werden nicht an uns übertragen. Die Speicherung ist für die von dir gewünschte Funktion unbedingt erforderlich (§ 165 Abs. 3 TKG 2021). Du kannst sie jederzeit löschen, über „Neuer Abend“ in der App oder indem du die Websitedaten in deinem Browser löschst.</p>
+<h2>2. Bereitstellung über GitHub Pages</h2>
+<p>Die App wird über GitHub Pages bereitgestellt, einen Dienst der GitHub, Inc. in den USA. Beim Aufruf speichert GitHub die IP-Adresse der Besucher zu Sicherheitszwecken, dabei können Daten in die USA übermittelt werden. Rechtsgrundlage ist das berechtigte Interesse an einer sicheren Bereitstellung der App (Art. 6 Abs. 1 lit. f DSGVO). Mehr dazu in der <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
+<h2>3. Anonyme Statistik, nur mit Einwilligung</h2>
+<p>Wenn du in der App „Ja, anonym teilen“ wählst, sendet sie für jeden Abend und für jedes eingetragene Getränk einen Datensatz mit diesen Angaben:</p>
+<ul>
+<li>Altersgruppe (zum Beispiel 25–34) und Geschlecht</li>
+<li>Essen (nichts, Kleinigkeit, Mahlzeit), Rechenmodus und Sprache der App</li>
+<li>Art des Getränks und das wievielte Getränk des Abends es ist</li>
+<li>Uhrzeit und geplante Schlafenszeit, jeweils auf die volle Stunde gerundet, sowie Wochentag und Kalenderwoche</li>
+<li>ob das Getränk über der Grenze für nüchternes Schlafengehen lag</li>
+</ul>
+<p>Nicht gesendet werden Name, E-Mail-Adresse, genaues Alter, Größe, Gewicht, genaue Uhrzeiten oder eine Kennung. Die Datensätze lassen sich weder dir noch einander zuordnen. Zweck ist, herauszufinden, wer die App nutzt und wie getrunken wird, um die App zu verbessern.</p>
+<p>Gespeichert werden die Datensätze beim Datenbankdienst Supabase (Supabase, Inc.) als Auftragsverarbeiter, auf einem Server in <mark>Frankfurt (EU)</mark>. Bei der Übertragung verarbeitet Supabase technisch bedingt deine IP-Adresse; in der Datenbank selbst wird sie nicht gespeichert. Mehr dazu in der <a href="https://supabase.com/privacy">Datenschutzerklärung von Supabase</a>.</p>
+<p>Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO und, soweit Gesundheitsdaten betroffen sind, Art. 9 Abs. 2 lit. a DSGVO sowie § 165 Abs. 3 TKG 2021). Du kannst sie jederzeit in den Einstellungen der App unter „Anonyme Statistik“ widerrufen. Weil keine Kennung gespeichert wird, können bereits gesendete Datensätze dir nicht zugeordnet und deshalb auch nicht einzeln gelöscht werden.</p>
+<h2>4. Schriften</h2>
+<p>Die Schriften sind direkt in der App gespeichert. Es werden keine Daten an Google oder andere Schriftdienste übertragen.</p>
+<h2>5. Deine Rechte</h2>
+<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht, eine Einwilligung jederzeit zu widerrufen. Wende dich dafür an die oben genannte Kontaktadresse. Außerdem kannst du dich bei der österreichischen Datenschutzbehörde beschweren: <a href="https://www.dsb.gv.at">www.dsb.gv.at</a>.</p>
+<section lang="en"><h2>Privacy in short</h2>
+<ul>
+<li>Your details (sex, age, height, weight, drinks) stay in your browser on your device. No cookies, no tracking, no ads.</li>
+<li>The app is hosted on GitHub Pages; GitHub logs visitor IP addresses for security purposes.</li>
+<li>Only if you agree, the app sends anonymous statistics without a name or ID: age group, sex, food, drink type and number, times rounded to the hour, weekday and calendar week, and whether a drink went over the sober-by-bedtime limit. They are stored with Supabase on a server in the EU. You can switch this off at any time in the app settings.</li>
+<li>Your rights under the GDPR and the contact for questions are listed above in German. You can complain to the Austrian Data Protection Authority (dsb.gv.at).</li>
+</ul></section>
+</main></body>
+</html>

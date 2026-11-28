@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promille-Planer</title>
+<meta name="description" content="Wie viel geht sich noch aus, damit du nüchtern schlafen gehst? Der Promille-Planer rechnet es live aus.">
+<meta name="theme-color" content="#f7f1d8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f2820" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Promille">
+<style>
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"Permanent Marker";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/permanent-marker-400.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/fredoka-500.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fredoka-600.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fredoka-700.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/figtree-400.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/figtree-500.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/figtree-600.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/figtree-700.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/outfit-500.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/outfit-600.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/outfit-700.woff2) format("woff2")}
+/* VOICE everyday night-out helper: fresh, fizzy, plain Austrian bar words
+   IDEA a glass of berry water kefir beside a Prosecco flute: straw-gold light, bottle-green glass, raspberry fizz, rising bubbles
+   PICTURE every serving you have left drawn as its own glass, roughly to scale, plus a time strip from now to bed
+   COLOUR pale straw ground with green reflections, bottle-green ink, raspberry for numbers, amber and teal in the strip; at night a bottle-green ground with straw ink
+   TYPE Outfit for titles and numbers, Figtree for text
+   LAYOUT laptop: bedtime, strip, log and settings left, drinks board right; phone: title, bedtime and strip, board, log, settings */
+:root{color-scheme:light dark;--bg:light-dark(#f7f1d8,#0f2820);--top:light-dark(#e8eec6,#15392d);--card:light-dark(#fffcef,#16382d);--deep:light-dark(#efe6c2,#0b1f18);--line:light-dark(#ddd09e,#2e5a49);--ink:light-dark(#14342a,#f7efcf);--mute:light-dark(#4d675c,#b8ccb9);--acc:light-dark(#c42a62,#ff7fa6);--accink:light-dark(#fff,#10261f);--btn:light-dark(#1d5a44,#f2d87a);--btnink:light-dark(#fff9e3,#10261f);--amber:light-dark(#b47e00,#c38f16);--teal:light-dark(#1f9a8a,#2fa596);--rasp:light-dark(#d23a63,#ef6a8c);--on:light-dark(#1c1407,#10261f);--onr:light-dark(#fff,#10261f);--h1:light-dark(#d6c890,#2f5d4c);--h2:light-dark(#f3ecd0,#1a4135);--thumb:light-dark(#fffcef,#f7efcf);--track:var(--line);--on-a:var(--on);--on-f:var(--on);--on-x:var(--onr);--gold:#c39a52;--art:currentColor}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg) linear-gradient(180deg,var(--top),var(--bg) 440px) no-repeat;color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,.n,output{font-family:Outfit,Figtree,system-ui,sans-serif}
+h1{font-size:clamp(32px,7vw,44px);font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:26px;font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,4vw)}
+.hint{color:var(--mute);margin:6px 0 0;max-width:56ch}
+.lab{font-size:14px;color:var(--mute);font-weight:500}
+.ib{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:24px;line-height:1;display:grid;place-items:center;padding:0}
+.ib:hover{border-color:var(--acc)}
+.ghost{visibility:hidden}
+.wz{max-width:560px;margin:0 auto;min-height:calc(100svh - 32px);display:flex;flex-direction:column}
+.wtop{display:flex;align-items:center;gap:14px}
+.prog{position:relative;display:flex;flex:1;align-items:center;justify-content:space-between;margin:0 4px}
+.prog::before,.prog::after{content:"";position:absolute;left:8px;top:50%;height:2px;margin-top:-1px;background:var(--line)}
+.prog::before{right:8px}
+.prog::after{width:calc((100% - 16px)*var(--pp,0));background:var(--acc)}
+.prog i{position:relative;z-index:1}
+.prog i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--card);flex:none}
+.prog i.on{background:var(--acc);border-color:var(--acc)}
+.prog i.cur{width:18px;height:18px}
+.wz h1{margin-top:26px}
+.body>.hint{margin-bottom:22px}
+.tiles{display:grid;gap:12px}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:156px;padding:18px 12px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);text-align:center}
+.tile:hover,.tile.sel{border-color:var(--acc)}
+.tile b{font-size:19px;font-weight:600;display:block}
+.tile small{display:block;color:var(--mute);font-size:14px}
+.one .tile{flex-direction:row;justify-content:flex-start;min-height:88px;text-align:left;gap:16px}
+.ico{width:52px;height:52px;flex:none}
+.ico.sx{width:60px;height:60px;color:var(--acc)}
+.val{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:6px}
+.val output{font-size:clamp(76px,24vw,112px);font-weight:600;line-height:1;letter-spacing:-.03em;color:var(--acc)}
+.val span{font-size:22px;color:var(--mute)}
+.val.sm output{font-size:56px}
+.sub{text-align:center;color:var(--mute);min-height:24px}
+.sl{display:flex;align-items:center;gap:12px;margin-top:16px}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:0 56px}
+.cta{margin-top:auto;padding:28px 0 16px;position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 35%)}
+.btn{display:block;width:100%;height:56px;border:0;border-radius:16px;background:var(--btn);color:var(--btnink);font-weight:700;font-size:18px}
+.btn:hover{filter:brightness(1.08)}
+.ptag{margin:20px 0 0;font-size:15px;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.link{background:none;border:0;min-height:44px;padding:0 6px;color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dt{position:relative}
+.add{width:100%;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:14px 4px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);line-height:1.15}
+.add b{font-size:15px;font-weight:600}
+.add small{font-size:13px;color:var(--mute)}
+.dt.has .add{border-color:var(--acc)}
+.badge{position:absolute;top:6px;right:6px;min-width:28px;height:28px;padding:0 7px;border-radius:14px;background:var(--acc);color:var(--accink);font:600 17px/28px Outfit,sans-serif;text-align:center;pointer-events:none}
+.minus{position:absolute;top:0;left:0;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}
+.minus span{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:20px;line-height:28px;text-align:center}
+.since{margin-top:22px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin-bottom:18px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px}
+.chip:hover{border-color:var(--acc)}
+.chip.solid{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.layout{display:grid;gap:18px;padding-bottom:96px}
+.side{display:grid;gap:18px;align-content:start}
+@media(min-width:900px){.layout{grid-template-columns:minmax(0,400px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:28px;align-items:start}.layout>.side:first-child{grid-column:1;grid-row:1}.layout>.side:last-child{grid-column:1;grid-row:2}.board{grid-column:2;grid-row:1/span 2}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.bt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.bt output{font-size:56px;font-weight:600;line-height:1;letter-spacing:-.03em;color:var(--acc)}
+.bt span{color:var(--mute)}
+.stat{margin:12px 0 14px;font-size:17px;line-height:1.45}
+.ends{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.strip{display:flex;gap:2px;height:28px}
+.blk{border-radius:4px;display:flex;align-items:center;padding:0 7px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
+.blk.nl span{visibility:hidden}
+.k-a{background:var(--amber);color:var(--on-a)}
+.k-f{background:var(--teal);color:var(--on-f)}
+.k-p{background:repeating-linear-gradient(45deg,var(--h1) 0 3px,var(--h2) 3px 7px);color:var(--ink)}
+.k-x{background:var(--rasp);color:var(--on-x)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.warn{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--rasp);color:var(--onr);font-weight:600}
+.board h2{font-size:32px}
+.when{margin:16px 0 12px}
+.pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px;max-width:520px}
+.pill{min-height:44px;padding:4px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:14px;line-height:1.15}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.rows{display:grid;gap:8px;container-type:inline-size}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm n" "gl n";align-items:center;column-gap:14px;row-gap:6px;width:100%;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);text-align:left}
+.row:hover{border-color:var(--acc)}
+.row:active{background:var(--deep)}
+.nm{grid-area:nm;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+.nm b{font-size:18px;font-weight:600}
+.nm small{font-size:13px;color:var(--mute)}
+.gl{grid-area:gl;display:flex;align-items:flex-end;gap:5px;min-height:34px}
+.gl .more{font-size:15px;font-weight:600;color:var(--mute);align-self:center}
+.n{grid-area:n;font-size:52px;font-weight:600;line-height:1;letter-spacing:-.03em;color:var(--acc);text-align:right}
+.zero .n,.zero .nm b{color:var(--mute)}
+.zero .gl svg{opacity:.32}
+@container (min-width:560px){.row{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"nm gl n";min-height:72px}.nm{flex-direction:column;align-items:flex-start}.gl{justify-content:flex-end}}
+.note{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--deep);border:1px solid var(--line)}
+.log{list-style:none;margin:10px 0 0;padding:0}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.log .t,.log .pp{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.log .pp{font-size:14px}
+.log .ib{border:0;background:transparent}
+.tot,.empty{color:var(--mute);font-size:14px;margin:10px 0 0}
+.segc{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--deep);margin:6px 0 16px}
+.segc button{min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:15px;line-height:1.2;padding:6px 4px}
+.segc small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.segc [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.segc [aria-pressed=true] small{color:inherit;opacity:.8}
+.acts,.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.confirm{margin-top:12px;padding:12px;border-radius:12px;background:var(--deep)}
+.confirm span{flex-basis:100%}
+.info summary{cursor:pointer;font-weight:600;font-size:17px}
+.info ul{padding-left:20px;margin:12px 0 0}
+.info li{margin:6px 0}
+.info p{margin:14px 0 0;font-size:15px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:16px;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,150%);visibility:hidden;display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);font-weight:600;z-index:9;transition:transform .25s,visibility .25s}
+#toast.on{transform:translate(-50%,0);visibility:visible}
+#toast button{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--acc);color:var(--accink);font-weight:700;flex:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--acc) var(--pc,50%),var(--track) var(--pc,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#fff 0 20%,var(--thumb) 62%);border:4px solid var(--acc);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#fff 0 20%,var(--thumb) 62%);border:4px solid var(--acc)}
+input[type=range]:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+@keyframes pop{from{transform:scale(1.3)}to{transform:scale(1)}}
+.pop{animation:pop .35s ease-out}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}#toast{transition:none}}
+@media(max-width:380px){.two{gap:8px}.n{font-size:44px}.row{padding:10px 12px}.scale{padding:0 50px}}
+.tr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lang{min-width:44px;height:44px;flex:none;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.lang:hover{border-color:var(--acc)}
+.val output small,.bt output small{font-size:.38em;font-weight:600;margin-left:.12em;letter-spacing:0}
+.consent{border-color:var(--acc)}
+.consent p{margin:8px 0 0}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0 2px;max-width:420px}
+.chips .pill{padding:4px 2px}
+.consent .acts{margin-top:14px}
+.btn.sm{display:inline-block;width:auto;height:48px;padding:0 20px;font-size:16px}
+.fine{font-size:14px}
+.fine a,.foot a{color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.consent .fine a{color:var(--acc)}
+.foot{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;padding:6px 0 22px;font-size:14px}
+#cs:empty{display:none}
+/* LOOK 30+: black ink poster, gold sticker, marker handwriting, scruffy dog */
+:root[data-look=dog]{color-scheme:light;--bg:#fbfaf7;--top:#fbfaf7;--card:#fff;--deep:#f1eee8;--line:#1a1714;--track:#ddd7cc;--ink:#141210;--mute:#5a534b;--acc:#141210;--accink:#fff;--btn:#141210;--btnink:#fff;--amber:#b5852c;--teal:#356ea3;--rasp:#b3261e;--on-a:#141210;--on-f:#fff;--on-x:#fff;--onr:#fff;--h1:#cfc8bb;--h2:#fff;--thumb:#fff;--gold:#c39a52}
+:root[data-look=dog] h1,:root[data-look=dog] h2,:root[data-look=dog] .n,:root[data-look=dog] output,:root[data-look=dog] .badge{font-family:"Barlow Condensed",Figtree,sans-serif;letter-spacing:0;font-weight:700}
+:root[data-look=dog] h1{font-size:clamp(46px,12.5vw,68px);line-height:.92}
+:root[data-look=dog] .card,:root[data-look=dog] .row,:root[data-look=dog] .tile,:root[data-look=dog] .add,:root[data-look=dog] .since{border-width:1.5px;border-color:var(--line);border-radius:8px}
+:root[data-look=dog] .btn{border-radius:8px}
+:root[data-look=dog] .n{font-size:60px}
+:root[data-look=dog] .bt output{font-size:68px}
+/* LOOK under 30: pastel mochi packaging, rounded line art, chick in its eggshell */
+:root[data-look=chick]{color-scheme:light;--bg:#f9dbe3;--top:#ecdff4;--card:#fff8fa;--deep:#f6e9f4;--line:#dcc4f0;--track:#ead9f4;--ink:#2e2a33;--mute:#6b6274;--acc:#7f55cf;--accink:#fff;--btn:#7f55cf;--btnink:#fff;--amber:#c28400;--teal:#7f55cf;--rasp:#c9356a;--on-a:#1c1407;--on-f:#fff;--on-x:#fff;--onr:#fff;--h1:#e2cff0;--h2:#fff8fa;--thumb:#fff;--art:#7a52c7}
+:root[data-look=chick] h1,:root[data-look=chick] h2,:root[data-look=chick] .n,:root[data-look=chick] output,:root[data-look=chick] .badge{font-family:Fredoka,Figtree,sans-serif;letter-spacing:0;font-weight:600}
+:root[data-look=chick] h1{font-weight:700}
+:root[data-look=chick] .card,:root[data-look=chick] .tile,:root[data-look=chick] .add,:root[data-look=chick] .since{border-width:2px;border-radius:26px}
+:root[data-look=chick] .row{border-width:2px;border-radius:22px}
+:root[data-look=chick] .btn{border-radius:999px}
+:root[data-look=chick] .mascot.chick{color:var(--art)}
+.stage{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px}
+.stage:empty{display:none}
+.stage:not(:empty)+.cta{margin-top:0;padding-top:0}
+.stage .mascot{width:min(50%,210px);height:auto;flex:none;display:block}
+.say{margin:0;font-size:22px;line-height:1.15}
+.say.dog{font-family:"Permanent Marker",cursive;transform:rotate(-5deg);transform-origin:left bottom;padding-bottom:18px;color:var(--ink)}
+.say.chick{font-family:Fredoka,Figtree,sans-serif;font-weight:600;color:var(--art);padding-bottom:22px}
+.poster{display:grid;grid-template-columns:minmax(0,1fr) min(50%,260px);align-items:end;column-gap:12px;margin-bottom:14px}
+.ptr{margin:0 0 18px}
+.poster.dog{border-bottom:2.5px solid var(--ink)}
+.pt{display:grid;gap:12px;padding-bottom:14px;align-content:end}
+.pt .say{font-size:24px;padding-bottom:4px}
+.pm{position:relative;align-self:end}
+.pm .mascot{display:block;width:100%;height:auto}
+.stamp{position:absolute;right:-3%;top:-4%;width:80px;height:80px;display:grid;place-content:center;text-align:center;color:var(--gold);line-height:1;gap:2px}
+.stamp svg{position:absolute;inset:0;width:100%;height:100%}
+.stamp span{position:relative;color:#141210}
+.stamp .sl{font:600 12px/1 Figtree,sans-serif}
+.stamp .sv{font:700 21px/1.05 "Barlow Condensed",sans-serif;white-space:nowrap}
+.poster.chick .stamp{background:#ffe98a;border:2.5px solid var(--art);border-radius:50%}
+.poster.chick .stamp svg{display:none}
+.poster.chick .stamp span{color:var(--ink)}
+.poster.chick .stamp .sv{font:600 18px/1.05 Fredoka,sans-serif}
+@media(min-width:900px){.poster{grid-template-columns:minmax(0,1fr) 260px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="g-krug" viewBox="0 0 30 34"><path d="M5 9.5h15v18.8a2.7 2.7 0 0 1-2.7 2.7H7.7A2.7 2.7 0 0 1 5 28.3z" fill="#f4b13a"/><path d="M8 13v14" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/><path d="M3 10V8a3 3 0 0 1 4-2.8 3.6 3.6 0 0 1 6.4-1.4 3.4 3.4 0 0 1 5.6 1 2.8 2.8 0 0 1 3 3.2V10z" fill="#fff6ea" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M3.5 7.5v21a3.5 3.5 0 0 0 3.5 3.5h11a3.5 3.5 0 0 0 3.5-3.5v-21M21.5 12h3a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-seidl" viewBox="0 0 22 30"><path d="M3.9 9.5h14.2l-1.4 15.9a2 2 0 0 1-2 1.8H7.3a2 2 0 0 1-2-1.8z" fill="#f4b13a"/><path d="M6.7 12.5l.8 11" stroke="#fff" stroke-opacity=".45" stroke-width="1.5" stroke-linecap="round"/><path d="M2.6 10V8.2a2.6 2.6 0 0 1 3.5-2.4 3.2 3.2 0 0 1 5.6-1.2 3 3 0 0 1 4.9.9 2.5 2.5 0 0 1 2.8 2.8V10z" fill="#fff6ea" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M3 6.5l1.9 21a2 2 0 0 0 2 1.8h8.2a2 2 0 0 0 2-1.8l1.9-21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-empty" viewBox="0 0 22 30"><path d="M3 6.5l1.9 21a2 2 0 0 0 2 1.8h8.2a2 2 0 0 0 2-1.8l1.9-21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.4 10l1 13" stroke="currentColor" stroke-opacity=".35" stroke-width="1.4" stroke-linecap="round"/></symbol>
+<symbol id="g-wein" viewBox="0 0 22 34"><path d="M4.6 10.5h12.8c-.5 4.4-2.7 7.3-6.4 7.7-3.7-.4-5.9-3.3-6.4-7.7z" fill="#eadb8a"/><path d="M6.6 12.2c.3 1.7.9 3 1.8 4" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/><path d="M4.2 2.5h13.6c.9 8.2-1.9 15.6-6.8 16.2-4.9-.6-7.7-8-6.8-16.2zM11 18.7v11.3M5.5 31.5h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-spritzer" viewBox="0 0 22 30"><path d="M4.3 9h13.4l-1.4 16.4a2 2 0 0 1-2 1.8H7.7a2 2 0 0 1-2-1.8z" fill="#efe3a0"/><g fill="#fff" fill-opacity=".85"><circle cx="8.6" cy="22.5" r="1.1"/><circle cx="12.6" cy="18" r=".9"/><circle cx="9.6" cy="14" r=".8"/><circle cx="14.2" cy="12" r=".7"/></g><path d="M3 4.5l1.9 23a2 2 0 0 0 2 1.8h8.2a2 2 0 0 0 2-1.8l1.9-23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-sekt" viewBox="0 0 16 36"><path d="M4.3 8h7.4c0 5.3-1.2 9.1-3.7 10.2C5.5 17.1 4.3 13.3 4.3 8z" fill="#f3dd92"/><g fill="#fff" fill-opacity=".85"><circle cx="7" cy="15" r=".7"/><circle cx="8.8" cy="12.2" r=".6"/><circle cx="7.3" cy="10" r=".5"/></g><path d="M3.6 2h8.8c.5 9.3-1.1 16.9-4.4 18.2C4.7 18.9 3.1 11.3 3.6 2zM8 20.2v11.3M4.5 33h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-aperol" viewBox="0 0 26 34"><path d="M3.7 8.5h18.6c-.4 5.8-4 9.8-9.3 10.3-5.3-.5-8.9-4.5-9.3-10.3z" fill="#ff7b2e"/><rect x="7" y="9.6" width="4.2" height="4.2" rx="1" fill="#fff" fill-opacity=".55" transform="rotate(-10 9.1 11.7)"/><rect x="12.8" y="10.4" width="3.8" height="3.8" rx="1" fill="#fff" fill-opacity=".45" transform="rotate(12 14.7 12.3)"/><path d="M16.6 3.2a4.2 4.2 0 0 0 8.4 0z" fill="#ffa53a"/><path d="M20.8 3.6v3.4M20.8 3.6l-2.6 2.2M20.8 3.6l2.6 2.2" stroke="#fff6ea" stroke-opacity=".8" stroke-width=".9" stroke-linecap="round"/><path d="M3.3 2.5h19.4c1 10.4-3.5 17-9.7 17.6-6.2-.6-10.7-7.2-9.7-17.6zM13 20.1v9.4M7.5 31.5h11M16.6 3.2a4.2 4.2 0 0 0 8.4 0z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-long" viewBox="0 0 20 36"><rect x="4" y="10" width="12" height="21.6" rx="1.6" fill="#cde9f4"/><rect x="5.2" y="11.5" width="5" height="5" rx="1.1" fill="#fff" fill-opacity=".85" transform="rotate(-12 7.7 14)"/><rect x="9.6" y="16.5" width="4.6" height="4.6" rx="1.1" fill="#fff" fill-opacity=".7" transform="rotate(10 11.9 18.8)"/><path d="M14.4 1.2l-2.6 16" stroke="#ff7a5c" stroke-width="1.8" stroke-linecap="round"/><path d="M3 6v25.4A2.6 2.6 0 0 0 5.6 34h8.8a2.6 2.6 0 0 0 2.6-2.6V6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-cocktail" viewBox="0 0 28 32"><path d="M5.4 6h17.2L14 15.2z" fill="#ff86ac"/><path d="M20.5 1c-.9.6-1.5 1.7-1.6 2.9" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><circle cx="18.4" cy="5.6" r="2.2" fill="#e0234e"/><path d="M2.5 3h23L14 16.2zM14 16.2v12.3M8.5 30.5h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-shot" viewBox="0 0 16 20"><path d="M3.9 7h8.2l-.8 8.6H4.7z" fill="#f3d9a0"/><path d="M2.4 2.5h11.2l-1.3 14.6a1.6 1.6 0 0 1-1.6 1.4H5.3a1.6 1.6 0 0 1-1.6-1.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4.3 16h7.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</defs></svg>
+<div class="wrap"><main id="app"></main></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const KEY='promille-planer-v1',M=6e4,Q=15*M,H=36e5,BUF=30,LANGS=['de','en'];
+const STATS={url:'',key:'',hosts:['suzukiboy.github.io']};
+const AGES=['18-24','25-34','35-44','45-54','55+'];
+const BETA={safe:.10,avg:.15},DEF={none:.10,snack:.15,meal:.20},ABS={none:30,snack:45,meal:60};
+const DR=[
+ {id:'krug',g:20,vw:30,vh:34,h:34,cap:5,de:['Krügerl','Bier 0,5 l','0,5 l Bier'],en:['Large beer','Beer 0.5 l','0.5 l beer']},
+ {id:'seidl',g:12,vw:22,vh:30,h:28,cap:6,de:['Seidl','Bier 0,3 l','0,3 l Bier'],en:['Small beer','Beer 0.3 l','0.3 l beer']},
+ {id:'wein',g:12.5,vw:22,vh:34,h:32,cap:6,de:['Achterl','Wein 0,125 l','0,125 l Wein'],en:['Glass of wine','Wine 125 ml','125 ml wine']},
+ {id:'spritzer',g:12.5,vw:22,vh:30,h:28,cap:6,de:['G’spritzter','0,25 l, halb Wein','0,25 l'],en:['Wine spritzer','250 ml, half wine','250 ml']},
+ {id:'sekt',g:8.8,vw:16,vh:36,h:34,cap:8,de:['Sekt','Prosecco 0,1 l','0,1 l'],en:['Prosecco','Sparkling 100 ml','100 ml']},
+ {id:'aperol',g:13.2,vw:26,vh:34,h:32,cap:6,de:['Aperol Spritz','ca. 0,25 l','0,25 l'],en:['Aperol Spritz','approx. 250 ml','250 ml']},
+ {id:'long',g:12.8,vw:20,vh:36,h:34,cap:6,de:['Longdrink','4 cl + Mixer','4 cl'],en:['Long drink','4 cl + mixer','4 cl']},
+ {id:'cocktail',g:19.2,vw:28,vh:32,h:30,cap:5,de:['Cocktail','ca. 6 cl Alkohol','6 cl'],en:['Cocktail','approx. 6 cl spirits','6 cl']},
+ {id:'shot',g:6.4,vw:16,vh:20,h:18,cap:8,de:['Stamperl','Schnaps 2 cl','2 cl'],en:['Shot','Spirits 2 cl','2 cl']}
+];
+const byId=new Map(DR.map(d=>[d.id,d])),FOODS=['none','snack','meal'];
+const TX={
+de:{
+ title:'Promille-Planer',other:'EN',otherAria:'Switch to English',back:'Zurück',prog:'Fortschritt',less:'Weniger',more:'Mehr',next:'Weiter',none2:'Doch nichts, weiter',calc:'Ausrechnen',
+ h:'Std.',min:'Min.',clock:' Uhr',ago:x=>'vor '+x,inT:x=>'in '+x,justNow:'gerade eben',now:'jetzt',
+ sexQ:'Wer trinkt heute?',sexH:'Männer- und Frauenkörper haben unterschiedlich viel Wasser. Danach richtet sich, wie stark Alkohol wirkt.',m:'Mann',f:'Frau',
+ ageQ:'Wie alt bist du?',ageH:'Damit die App zu dir passt. Bei Männern fließt das Alter auch in die Rechnung ein.',ageU:'Jahre',ageA:'Alter in Jahren',
+ hQ:'Wie groß bist du?',hH:'Wer größer ist, hat mehr Körperwasser, in dem sich der Alkohol verteilt.',hA:'Größe in Zentimetern',
+ wQ:'Wie viel wiegst du?',wH:'Ungefähr reicht. Deine Angaben bleiben nur auf diesem Gerät.',wA:'Gewicht in Kilogramm',
+ foodQ:'Hast du heute schon gegessen?',foodH:'Mit vollem Magen geht der Alkohol langsamer ins Blut, und ein Teil kommt gar nicht an.',
+ food:{none:['Nichts','Leerer Magen','Nichts'],snack:['Eine Kleinigkeit','Toast, Sushi Roll oder Käsekrainer','Kleinigkeit'],meal:['Richtig gegessen','Poke Bowl, Lachssteak oder Pasta','Mahlzeit']},
+ prof:'Profil:',change:'ändern',
+ alQ:'Hast du heute schon was getrunken?',alH:'Was schon im Blut ist, muss bis zum Schlafengehen auch noch weg.',alNo:'Noch nichts',alYes:'Ja, schon was',
+ drQ:'Was hattest du schon?',drH:'Tippe für jedes Getränk einmal. Mit dem Minus nimmst du eins weg.',addA:(n,s)=>`${n}, ${s}, eins dazu`,subA:n=>`${n}, eins weniger`,
+ since:'Seit wann trinkst du?',sinceA:'Beginn des Trinkens',
+ bedQ:'Wann willst du schlafen gehen?',bedH:'Bis dahin soll der Alkohol abgebaut sein, mit 30 Minuten Puffer.',bedA:'Schlafenszeit',
+ ptext:p=>(p.sex==='m'?'Mann':'Frau')+', '+p.age+' J. · '+p.h+' cm · '+p.w+' kg',profA:'Profil ändern',
+ bedL:'Schlafen um',passed:'ist vorbei',
+ sober0:z=>`Jetzt <b>${z}</b>, du bist nüchtern.`,
+ stat:(c,l,pk,s)=>`Jetzt ca. <b>${c}</b>, ${l}${pk?`, steigt noch auf ${pk}`:''}.<br>Ohne weitere Drinks nüchtern ca. um <b>${s}</b>.`,
+ feel:['nüchtern','kaum spürbar','leicht angeheitert','angeheitert','betrunken','stark betrunken','gefährlich viel'],notYet:'noch kaum im Blut',
+ endL:x=>'jetzt '+x,endR:x=>x+' schlafen',until:x=>'bis '+x,soberAt:x=>'nüchtern erst '+x,
+ seg:{a:'Abbau',f:'Frei für Drinks',p:'Puffer',x:'Abbau, länger als bis zum Schlafen'},stripA:'Zeit bis zum Schlafengehen: ',
+ bedPassed:x=>'Deine Schlafenszeit ist vorbei.'+(x?' Nüchtern ca. um '+x+'.':''),
+ warn:'Das ist sehr viel Alkohol. Hör für heute auf, trink Wasser und bleib nicht allein. Bei Bewusstlosigkeit, Krämpfen oder flacher Atmung sofort den Notruf rufen: 112, in Österreich auch 144.',
+ boardH:'Geht sich noch aus',
+ bsPassed:'Die Schlafenszeit ist vorbei. Schieb sie oben nach hinten, dann rechnet die App neu.',
+ bsAny:b=>`Damit du um ${b} nüchtern bist. Jede Zahl gilt für sich, nicht zusammengezählt. Tippe auf ein Getränk, sobald du es trinkst.`,
+ bsNone:(b,x)=>`Bis ${b} geht sich nichts mehr aus. Nüchtern bist du ca. um ${x}.`,
+ bsShort:b=>`Bis ${b} ist zu wenig Zeit, um noch etwas abzubauen.`,
+ when:'Wann getrunken?',pills:['jetzt','vor 15 Min.','vor 30 Min.','vor 1 Std.'],
+ rowA:(n,k)=>`${n}: noch ${k}. Tippen zum Eintragen.`,rowT:(s,d,k)=>`${s} · ${d} Abbau${k?` · heute ${k}×`:''}`,
+ pace:x=>`Lieber nicht alles auf einmal: Dann wärst du bei ca. ${x}. Über den Abend verteilt bleibt es angenehmer.`,
+ logH:'Heute getrunken',delA:(n,x)=>`${n} um ${x} löschen`,tot:(k,g)=>`${k} ${k===1?'Getränk':'Getränke'}, zusammen ${g} g Alkohol`,empty:'Noch nichts eingetragen. Tippe auf ein Getränk, sobald du es trinkst.',
+ setH:'Einstellungen',eaten:'Gegessen',calcL:'Rechnung',safe:'Vorsichtig',avg:'Durchschnitt',perH:x=>x+' ‰ pro Std.',langL:'Sprache',editP:'Profil ändern',newE:'Neuer Abend',
+ conf:'Alles von heute löschen und neu starten?',yes:'Ja, neuer Abend',cancel:'Abbrechen',
+ infoS:'So rechnet die App',
+ info:['Körperwasser nach Watson aus Geschlecht, Größe, Gewicht und bei Männern dem Alter.','Promille nach Widmark: Gramm Alkohol × 0,8 ÷ (1,055 × Körperwasser in Litern).','Je nach Essen kommen 10 bis 20 % des Alkohols gar nicht im Blut an.','Abbau pro Stunde: vorsichtig 0,10 ‰, das ist der untere Normalwert. Im Schnitt sind es 0,15 ‰.','Vor dem Schlafengehen plant die App 30 Minuten Puffer ein.','Typische Getränke: Bier 5 %, Wein 12,5 %, Sekt 11 %, Schnaps 40 %. Stärkeres oder Größeres zählt mehr.'],
+ infoP:'Das ist eine Schätzung, kein Messwert. Müdigkeit, Krankheit oder Medikamente können dich deutlich stärker treffen, und Kaffee, Wasser oder eine kalte Dusche beschleunigen den Abbau nicht. Nicht geeignet, um zu entscheiden, ob du fahren kannst: Wer fährt, trinkt nicht. Deine Angaben bleiben nur in diesem Browser.',
+ logged:(n,x)=>`${n} um ${x} eingetragen`,undo:'Rückgängig',
+ cH:'Hilf mit, die App besser zu machen',cP:'Darf die App anonym mitzählen, was an Abenden getrunken wird? Gesendet werden nur Gruppen wie Altersgruppe, Geschlecht, Essen, Getränke und Uhrzeit (auf die Stunde gerundet). Kein Name, keine Kennung. Die App funktioniert auch ohne.',cAge:'Deine Altersgruppe (freiwillig)',cYes:'Ja, anonym teilen',cNo:'Nein, danke',cMore:'Details in der Datenschutzerklärung',thanks:'Danke fürs Mithelfen!',statL:'Anonyme Statistik',on:'An',off:'Aus',imp:'Impressum',priv:'Datenschutz'
+},
+en:{
+ title:'Drink Planner',other:'DE',otherAria:'Auf Deutsch wechseln',back:'Back',prog:'Progress',less:'Less',more:'More',next:'Next',none2:'Nothing after all, next',calc:'Calculate',
+ h:'h',min:'min',clock:'',ago:x=>x+' ago',inT:x=>'in '+x,justNow:'just now',now:'now',
+ sexQ:'Who’s drinking tonight?',sexH:'Male and female bodies hold different amounts of water. That decides how strongly alcohol hits.',m:'Male',f:'Female',
+ ageQ:'How old are you?',ageH:'So the app fits you. For men, age also goes into the calculation.',ageU:'years',ageA:'Age in years',
+ hQ:'How tall are you?',hH:'Taller people have more body water for the alcohol to spread through.',hA:'Height in centimetres',
+ wQ:'How much do you weigh?',wH:'A rough number is fine. Your details stay on this device.',wA:'Weight in kilograms',
+ foodQ:'Have you eaten today?',foodH:'On a full stomach alcohol reaches your blood more slowly, and some of it never arrives.',
+ food:{none:['Nothing','Empty stomach','Nothing'],snack:['A small bite','Toast, a sushi roll or a Käsekrainer','Snack'],meal:['A proper meal','Poke bowl, salmon steak or pasta','Meal']},
+ prof:'Profile:',change:'change',
+ alQ:'Have you had a drink yet today?',alH:'Whatever is already in your blood has to clear before bedtime too.',alNo:'Not yet',alYes:'Yes, I have',
+ drQ:'What have you had?',drH:'Tap once per drink. Use the minus to take one away.',addA:(n,s)=>`${n}, ${s}, add one`,subA:n=>`${n}, remove one`,
+ since:'When did you start?',sinceA:'Start of drinking',
+ bedQ:'When do you want to go to bed?',bedH:'By then the alcohol should be gone, with a 30-minute buffer.',bedA:'Bedtime',
+ ptext:p=>(p.sex==='m'?'Male':'Female')+', '+p.age+' · '+p.h+' cm · '+p.w+' kg',profA:'Edit profile',
+ bedL:'Bedtime',passed:'has passed',
+ sober0:z=>`Right now <b>${z}</b>, you’re sober.`,
+ stat:(c,l,pk,s)=>`Right now about <b>${c}</b>, ${l}${pk?`, still rising to ${pk}`:''}.<br>With no more drinks you’re sober at about <b>${s}</b>.`,
+ feel:['sober','barely noticeable','slightly tipsy','tipsy','drunk','very drunk','dangerously high'],notYet:'barely in your blood yet',
+ endL:x=>'now '+x,endR:x=>'bed '+x,until:x=>'until '+x,soberAt:x=>'sober only at '+x,
+ seg:{a:'Clearing',f:'Free for drinks',p:'Buffer',x:'Clearing runs past bedtime'},stripA:'Time until bed: ',
+ bedPassed:x=>'Your bedtime has passed.'+(x?' Sober at about '+x+'.':''),
+ warn:'That’s a lot of alcohol. Stop for tonight, drink water and don’t stay alone. If someone passes out, has seizures or breathes shallowly, call emergency services right away: 112 in Europe, 911 in the US.',
+ boardH:'You can still have',
+ bsPassed:'Your bedtime has passed. Move it later above and the app recalculates.',
+ bsAny:b=>`To be sober by ${b}. Each number stands alone, don’t add them up. Tap a drink as soon as you have it.`,
+ bsNone:(b,x)=>`Nothing more fits before ${b}. You’ll be sober at about ${x}.`,
+ bsShort:b=>`There’s not enough time before ${b} to clear another drink.`,
+ when:'When did you have it?',pills:['now','15 min ago','30 min ago','1 h ago'],
+ rowA:(n,k)=>`${n}: ${k} left. Tap to log one.`,rowT:(s,d,k)=>`${s} · clears in ${d}${k?` · ${k}× today`:''}`,
+ pace:x=>`Better not all at once: you’d be at about ${x}. Spread over the evening it stays pleasant.`,
+ logH:'Tonight’s drinks',delA:(n,x)=>`Delete ${n} at ${x}`,tot:(k,g)=>`${k} ${k===1?'drink':'drinks'}, ${g} g of alcohol in total`,empty:'Nothing logged yet. Tap a drink as soon as you have it.',
+ setH:'Settings',eaten:'Eaten',calcL:'Calculation',safe:'Careful',avg:'Average',perH:x=>x+' ‰ per hour',langL:'Language',editP:'Edit profile',newE:'New evening',
+ conf:'Delete everything from tonight and start over?',yes:'Yes, new evening',cancel:'Cancel',
+ infoS:'How it works',
+ info:['Body water is estimated with the Watson formula from sex, height, weight and, for men, age.','Blood alcohol (Widmark): grams of alcohol × 0.8 ÷ (1.055 × body water in litres).','Depending on food, 10 to 20% of the alcohol never reaches the blood.','Clearance per hour: careful 0.10 ‰, the low end of normal. The average is 0.15 ‰. 1 ‰ is roughly 0.1% BAC.','The app keeps a 30-minute buffer before bedtime.','Typical drinks: beer 5%, wine 12.5%, prosecco 11%, spirits 40%. Stronger or bigger drinks count more.'],
+ infoP:'This is an estimate, not a measurement. Tiredness, illness or medication can hit you much harder, and coffee, water or a cold shower don’t speed up clearance. Not suitable for deciding whether you can drive: if you drive, don’t drink. Your details stay in this browser only.',
+ logged:(n,x)=>`${n} logged at ${x}`,undo:'Undo',
+ cH:'Help make the app better',cP:'May the app count anonymously what gets drunk on evenings out? Only groups are sent, like age group, sex, food, drinks and time (rounded to the hour). No name, no ID. The app works without it too.',cAge:'Your age group (optional)',cYes:'Yes, share anonymously',cNo:'No, thanks',cMore:'Details in the privacy policy',thanks:'Thanks for helping!',statL:'Anonymous statistics',on:'On',off:'Off',imp:'Legal notice',priv:'Privacy'
+}};
+const CHEV='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SEX={m:'<svg class="ico sx" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="28" r="11"/><path d="M28 20l12-12M31 8h9v9"/></g></svg>',f:'<svg class="ico sx" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="18" r="11"/><path d="M24 29v14M18 37h12"/></g></svg>'};
+const ICO={
+ none:'<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10.5"/></g></svg>',
+ snack:'<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="#24453a"/><circle cx="24" cy="24" r="12.4" fill="#fffdf6"/><g fill="#e6dcc0"><circle cx="16.6" cy="20.5" r="1.2"/><circle cx="30.6" cy="17.6" r="1.1"/><circle cx="17.8" cy="30.4" r="1.1"/><circle cx="25" cy="33.2" r="1"/></g><path d="M23.6 17.2c4.2 0 6.8 2.8 6.8 6.4s-2.9 6.6-6.6 6.6-6.8-2.9-6.8-6.6 2.6-6.4 6.6-6.4z" fill="#ff8a65"/><path d="M20.2 22.4c1.8-1.7 4.8-1.7 6.6 0M21.4 26c1.4-1.2 3.4-1.2 4.8 0" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.3" stroke-linecap="round"/><circle cx="29.4" cy="28" r="2.8" fill="#8fc45a"/><circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+ meal:'<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M7.5 24c1.6-6 8.4-9.6 16.5-9.6s14.9 3.6 16.5 9.6z" fill="#fffdf6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><rect x="11.5" y="16.6" width="7" height="6" rx="1.4" fill="#ff8a65" stroke="currentColor" stroke-width="1.2" transform="rotate(-12 15 19.6)"/><rect x="19" y="13.6" width="6.6" height="6" rx="1.4" fill="#ff8a65" stroke="currentColor" stroke-width="1.2" transform="rotate(8 22.3 16.6)"/><path d="M27.6 21.8c.9-4.6 4.9-7.3 10-6.8-.9 4.6-4.9 7.3-10 6.8z" fill="#8fc45a" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M5 24h38c-.6 9.6-8.6 16-19 16S5.6 33.6 5 24z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 42h12M31.5 3.5l10 13M36 2.5l7.5 13.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
+};
+const app=document.getElementById('app'),TO=document.getElementById('toast');
+const $=id=>document.getElementById(id);
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+let lang='de',TF=null,NF=null;
+const T=()=>TX[lang];
+const dn=d=>d[lang][0],ds=d=>d[lang][1],dss=d=>d[lang][2];
+function detect(){const ls=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];for(const l of ls){const c=String(l).toLowerCase().split('-')[0];if(LANGS.includes(c))return c;}return 'en';}
+function applyLang(){
+  document.documentElement.lang=lang;
+  const ls=(navigator.languages&&navigator.languages.length?[...navigator.languages]:[navigator.language||'']).map(String),fb=lang==='de'?'de-AT':'en-GB';
+  let loc=ls.find(l=>l.toLowerCase().split('-')[0]===lang)||fb,h12=false;
+  try{h12=new Intl.DateTimeFormat(loc,{hour:'numeric'}).resolvedOptions().hour12===true;}catch(_){loc=fb;}
+  TF=new Intl.DateTimeFormat(loc,{hour:h12?'numeric':'2-digit',minute:'2-digit'});
+  NF=new Intl.NumberFormat(loc,{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+const hm=t=>TF.format(new Date(t));
+const hmBig=t=>{const p=TF.formatToParts(new Date(t)),dp=p.find(x=>x.type==='dayPeriod'),main=p.filter(x=>x.type!=='dayPeriod').map(x=>x.value).join('').trim();return dp?main+'<small>'+dp.value+'</small>':main;};
+const dur=ms=>{const m=Math.max(0,Math.round(ms/M/5)*5),h=Math.floor(m/60),r=m%60,t=T();return m<60?m+' '+t.min:h+' '+t.h+(r?' '+r+' '+t.min:'');};
+const pmf=v=>NF.format(v)+' ‰';
+const feel=v=>T().feel[v<.05?0:v<.3?1:v<.5?2:v<.8?3:v<1.2?4:v<2?5:6];
+const tbw=p=>p.sex==='m'?2.447-.09516*p.age+.1074*p.h+.3362*p.w:-2.097+.1069*p.h+.2466*p.w;
+const pm=(g,p,food)=>.8*g*(1-DEF[food])/(1.055*tbw(p));
+const glass=(d,h=d.h)=>`<svg viewBox="0 0 ${d.vw} ${d.vh}" width="${(h*d.vw/d.vh).toFixed(1)}" height="${h}" aria-hidden="true" focusable="false"><use href="#g-${d.id}"/></svg>`;
+const paint=s=>s.style.setProperty('--pc',((s.value-s.min)/(s.max-s.min)*100)+'%');
+const foot=()=>`<footer class="foot"><a href="impressum.html">${T().imp}</a><a href="datenschutz.html">${T().priv}</a></footer>`;
+const statsOn=()=>!!(STATS.url&&STATS.key&&STATS.hosts.includes(location.hostname));
+const ageGroup=()=>{const a=S.p?S.p.age:null;if(a!=null)return a<25?AGES[0]:a<35?AGES[1]:a<45?AGES[2]:a<55?AGES[3]:AGES[4];return AGES.includes(S.ag)?S.ag:null;};
+const kw=t=>{const d=new Date(t),x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),day=x.getUTCDay()||7;x.setUTCDate(x.getUTCDate()+4-day);const y=x.getUTCFullYear();return y+'-'+String(Math.ceil(((x-Date.UTC(y,0,1))/864e5+1)/7)).padStart(2,'0');};
+const langBtn=()=>`<button class="lang" data-a="lang" lang="${lang==='de'?'en':'de'}" aria-label="${T().otherAria}">${T().other}</button>`;
+
+function clean(j){
+  const o={p:null,e:null,mode:'safe',lang:null,consent:null,ag:null};
+  if(!j||typeof j!=='object')return o;
+  if(j.mode==='avg')o.mode='avg';
+  if(LANGS.includes(j.lang))o.lang=j.lang;
+  if(j.consent==='yes'||j.consent==='no')o.consent=j.consent;
+  if(AGES.includes(j.ag))o.ag=j.ag;
+  const p=j.p,e=j.e;
+  if(p&&(p.sex==='m'||p.sex==='f')&&[p.age,p.h,p.w].every(Number.isFinite))o.p={sex:p.sex,age:cl(Math.round(p.age),18,90),h:cl(Math.round(p.h),140,210),w:cl(Math.round(p.w),40,160)};
+  if(o.p&&e&&Number.isFinite(e.bed)&&Array.isArray(e.drinks))o.e={food:FOODS.includes(e.food)?e.food:'none',bed:e.bed,at:Number.isFinite(e.at)?e.at:Date.now(),drinks:e.drinks.filter(x=>x&&byId.has(x.id)&&Number.isFinite(x.t)).map(x=>{const d={id:x.id,t:x.t};if(x.s)d.s=1;if(Number.isFinite(x.a))d.a=x.a;return d;}),rep:e.rep?1:0};
+  return o;
+}
+function load(){let j=null;try{j=JSON.parse(localStorage.getItem(KEY)||'null');}catch(_){}return clean(j);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(_){}}
+let S=load(),view='',Z=null,prev='',when=0,lastAdd=null,bedQ0=0,tt=0,rt=0;
+lang=S.lang||detect();applyLang();
+const live=()=>!!(S.p&&S.e&&Date.now()<=S.e.bed+8*H);
+
+function calc(p,e,mode,now){
+  const beta=BETA[mode],food=e.food,list=e.drinks.filter(d=>d.t<=now).sort((a,b)=>a.t-b.t);
+  let b=0,tp=null;
+  for(const d of list){if(tp!==null)b=Math.max(0,b-beta*(d.t-tp)/H);b+=pm(byId.get(d.id).g,p,food);tp=d.t;}
+  const comm=tp===null?0:Math.max(0,b-beta*(now-tp)/H);
+  let cur=0,peak=0;
+  if(list.length){
+    const ab=ABS[food]*M,cs=list.map(d=>({t:d.t,c:pm(byId.get(d.id).g,p,food)}));
+    let x=0,t=list[0].t;
+    const step=()=>{let inp=0;for(const c of cs)inp+=c.c*(cl((t+M-c.t)/ab,0,1)-cl((t-c.t)/ab,0,1));x=Math.max(0,x-beta/60)+inp;t+=M;};
+    while(t+M<=now)step();
+    cur=peak=x;
+    const end=list[list.length-1].t+ab;
+    while(t<end){step();if(x>peak)peak=x;}
+  }
+  const W=e.bed-now,X=beta*(W/H-BUF/60)-comm;
+  return {beta,comm,sober:now+comm/beta*H,cur,peak,X,W,counts:DR.map(d=>X>0?Math.floor(X/pm(d.g,p,food)+1e-9):0)};
+}
+
+function send(rows){try{fetch(STATS.url.replace(/\/+$/,'')+'/rest/v1/events',{method:'POST',headers:{'apikey':STATS.key,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(rows),keepalive:true}).catch(()=>{});}catch(_){}}
+function overAfter(list,e){const beta=BETA[S.mode];let b=0,tp=null;for(const d of list){if(tp!==null)b=Math.max(0,b-beta*(d.t-tp)/H);b+=pm(byId.get(d.id).g,S.p,e.food);tp=d.t;}return b-beta*((e.bed-BUF*M)-tp)/H>0;}
+function flush(){
+  if(!statsOn()||S.consent!=='yes'||!S.e||!S.p)return;
+  const e=S.e,now=Date.now(),rows=[],at=e.at||now;
+  const base=t=>({sprache:lang,geschlecht:S.p.sex,altersgruppe:ageGroup(),essen:e.food,modus:S.mode,schlaf_stunde:new Date(e.bed).getHours(),wochentag:new Date(t).getDay(),kw:kw(t)});
+  if(!e.rep){rows.push({typ:'abend',...base(at),stunde:new Date(at).getHours(),getraenk:null,nr:null,ueber_budget:null});e.rep=1;}
+  const sorted=[...e.drinks].sort((a,b)=>a.t-b.t);
+  sorted.forEach((d,i)=>{if(d.s||(d.a&&now-d.a<8000))return;rows.push({typ:'drink',...base(d.t),stunde:new Date(d.t).getHours(),getraenk:d.id,nr:Math.min(100,i+1),ueber_budget:overAfter(sorted.slice(0,i+1),e)});d.s=1;});
+  if(rows.length){save();send(rows);}
+}
+function consentHTML(){const t=T(),needAge=!(S.p&&S.p.age);return `<section class="card consent" aria-labelledby="ch"><h2 id="ch">${t.cH}</h2><p>${t.cP}</p>${needAge?`<p class="lab" style="margin-top:12px">${t.cAge}</p><div class="chips">${AGES.map(a=>`<button class="pill" data-a="cage" data-v="${a}" aria-pressed="${S.ag===a}">${a.replace('-','–')}</button>`).join('')}</div>`:''}<div class="acts"><button class="btn sm" data-a="cyes">${t.cYes}</button><button class="chip" data-a="cno">${t.cNo}</button></div><p class="fine"><a href="datenschutz.html">${t.cMore}</a></p></section>`;}
+const SAY={dog:{de:{age:'Ah, ein Profi~',sex:'Wuff~',height:'Größer als ich~',weight:'Ich verrat’s keinem~',food:'Leckerli?~',already:'Ich hab nix gesehen~',drinks:'Ehrlich sein~',bed:'Körbchen-Zeit?~'},en:{age:'Ah, a pro~',sex:'Woof~',height:'Taller than me~',weight:'I won’t tell~',food:'Treats?~',already:'I saw nothing~',drinks:'Be honest~',bed:'Basket time?~'}},chick:{de:{age:'Piep! Hallo du',sex:'Piep!',height:'Ganz schön groß!',weight:'Bleibt unter uns!',food:'Körnchen gegessen?',already:'Ehrlich sein!',drinks:'Ich zähl mit!',bed:'Wann ab ins Nest?'},en:{age:'Peep! Hi there',sex:'Peep!',height:'So tall!',weight:'Our secret!',food:'Had some seeds?',already:'Be honest!',drinks:'I’m counting!',bed:'When’s nest time?'}}};
+const SAYR={dog:{de:{more:'Eins geht noch~',stop:'Ab ins Körbchen~',late:'Zzz~'},en:{more:'One more fits~',stop:'Off to bed~',late:'Zzz~'}},chick:{de:{more:'Piep! Eins geht noch',stop:'Ab ins Nest!',late:'Zzz…'},en:{more:'Peep! One more fits',stop:'Off to the nest!',late:'Zzz…'}}};
+const lookOf=a=>a==null?'base':a<30?'chick':'dog';
+function curLook(){if(view==='wiz'&&Z){if(!Z.ageTouched&&Z.i===0&&steps()[0]==='age')return 'base';return lookOf(Z.p.age);}return S.p?lookOf(S.p.age):'base';}
+function applyLook(){const l=curLook();if(document.documentElement.dataset.look!==l)document.documentElement.dataset.look=l;return l;}
+function rnd(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647;}
+function dens(pts,k){const o=[];pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];for(let j=0;j<k;j++)o.push([p[0]+(q[0]-p[0])*j/k,p[1]+(q[1]-p[1])*j/k]);});return o;}
+function ell(cx,cy,rx,ry,n){const o=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;o.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)]);}return o;}
+function furPoly(pts,len,r){let cx=0,cy=0;pts.forEach(p=>{cx+=p[0];cy+=p[1];});cx/=pts.length;cy/=pts.length;let d='';pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,dx=mx-cx,dy=my-cy,m=Math.hypot(dx,dy)||1,L=len*(.45+r()*.9);d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)+'L'+(mx+dx/m*L+(r()-.5)*2).toFixed(1)+' '+(my+dy/m*L+(r()-.5)*2).toFixed(1);});return d+'Z';}
+const MC={};
+function dogSVG(st){
+  if(MC['d'+st])return MC['d'+st];
+  const r=rnd(11),K='#141210',W='#fbfaf7';let dots='';
+  for(let i=0;i<110;i++){const a=r()*Math.PI*2,q=Math.sqrt(r()),eye=i<60;dots+=`<circle cx="${(120+Math.cos(a)*(eye?56:34)*q).toFixed(1)}" cy="${((eye?118:158)+Math.sin(a)*(eye?18:20)*q).toFixed(1)}" r="${(.6+r()).toFixed(1)}"/>`;}
+  const face=st==='sleep'?`<path d="M80 119q12 9 24 0M136 119q12 9 24 0M80 104q12-2 24 0M136 104q12-2 24 0" fill="none" stroke="${W}" stroke-width="3.4" stroke-linecap="round"/>`:`<path d="M80 114q12-5 25 2q-11 11-25-2zM160 114q-12-5-25 2q11 11 25-2z" fill="${W}"/><circle cx="98" cy="118" r="4.2" fill="${K}"/><circle cx="142" cy="118" r="4.2" fill="${K}"/><path d="M76 100l30 7M164 100l-30 7" stroke="${W}" stroke-width="4.6" stroke-linecap="round"/>`;
+  const tongue=st==='sleep'?'':`<path d="M112 165q8 20 16 0z" fill="#e9849c"/><path d="M120 167v9" stroke="#b85a71" stroke-width="1.6" stroke-linecap="round"/>`;
+  return MC['d'+st]=`<svg class="mascot dog" viewBox="8 40 224 182" aria-hidden="true"><g fill="${K}"><path d="${furPoly(dens([[62,78],[40,84],[24,106],[18,134],[24,160],[38,174],[54,164],[58,136],[62,108]],3),7,r)}"/><path d="${furPoly(dens([[178,78],[200,84],[216,106],[222,134],[216,160],[202,174],[186,164],[182,136],[178,108]],3),7,r)}"/><path d="${furPoly(ell(120,124,76,66,46),8,r)}"/></g><ellipse cx="120" cy="156" rx="38" ry="27" fill="#2e2824"/><g fill="#6a625b" opacity=".55">${dots}</g>${face}${tongue}<path d="M106 142q14-9 28 0q-2 12-14 14q-12-2-14-14z" fill="#060504"/><path d="M111 144q5-3 10-2" stroke="${W}" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M120 156v8m0 0q-8 9-18 3m18-3q8 9 18 3" stroke="${W}" stroke-width="2.6" stroke-linecap="round" fill="none"/><g fill="${W}"><circle cx="100" cy="160" r="1.6"/><circle cx="95" cy="166" r="1.6"/><circle cx="103" cy="169" r="1.6"/><circle cx="140" cy="160" r="1.6"/><circle cx="145" cy="166" r="1.6"/><circle cx="137" cy="169" r="1.6"/></g><path d="M62 96C56 118 50 140 44 160M178 96C184 118 190 140 196 160M70 142q7 5 5 14M170 142q-7 5-5 14M112 66l-2 9M122 62v10M132 66l2 9" stroke="${W}" stroke-width="2" stroke-linecap="round" fill="none" opacity=".9"/><g fill="${K}"><path d="${furPoly(dens([[70,224],[70,206],[75,196],[86,190],[98,190],[109,196],[114,206],[114,224]],2),5,r)}"/><path d="${furPoly(dens([[126,224],[126,206],[131,196],[142,190],[154,190],[165,196],[170,206],[170,224]],2),5,r)}"/></g><path d="M85 193v10M99 193v10M141 193v10M155 193v10" stroke="${W}" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+}
+function chickSVG(st){
+  if(MC['c'+st])return MC['c'+st];
+  const L='stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"';
+  const wings=st==='sleep'?`<path d="M54 116c-12 0-19 8-17 18c8 2 16-3 20-9" fill="#fff3b0" ${L}/><path d="M146 116c12 0 19 8 17 18c-8 2-16-3-20-9" fill="#fff3b0" ${L}/>`:`<path d="M52 112c-14 0-24-8-24-20c12-2 22 4 26 12" fill="#fff3b0" ${L}/><path d="M148 112c14 0 24-8 24-20c-12-2-22 4-26 12" fill="#fff3b0" ${L}/>`;
+  const eyes=st==='sleep'?`<path d="M77 93q7 6 14 0M109 93q7 6 14 0" fill="none" ${L}/>`:`<ellipse cx="84" cy="92" rx="3.8" ry="5.2" fill="currentColor"/><ellipse cx="116" cy="92" rx="3.8" ry="5.2" fill="currentColor"/><circle cx="85.4" cy="90" r="1.3" fill="#fff"/><circle cx="117.4" cy="90" r="1.3" fill="#fff"/>`;
+  return MC['c'+st]=`<svg class="mascot chick" viewBox="20 14 160 192" aria-hidden="true"><ellipse cx="100" cy="196" rx="48" ry="6" fill="currentColor" opacity=".12"/>${wings}<circle cx="100" cy="100" r="50" fill="#fff3b0" ${L}/><g transform="rotate(-14 100 48)"><path d="M66 56L76 64L86 54L96 64L106 54L116 64L126 56C124 34 110 22 96 22C80 22 66 36 66 56Z" fill="#fffaf0" ${L}/><path d="M84 34l5 4-3 4 5 3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>${eyes}<ellipse cx="72" cy="106" rx="8" ry="4.6" fill="#ffb3c7"/><ellipse cx="128" cy="106" rx="8" ry="4.6" fill="#ffb3c7"/><path d="M92 102L100 96L108 102L100 109Z" fill="#ffb547" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M40 132L52 120L64 134L78 118L92 133L106 117L120 132L134 118L148 133L160 122C160 164 134 190 100 190C66 190 40 164 40 132Z" fill="#fffaf0" ${L}/><path d="M58 150l7 4-3 6 6 3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+const mascot=(l,st)=>l==='dog'?dogSVG(st):l==='chick'?chickSVG(st):'';
+function stampSVG(){if(MC.s)return MC.s;const r=rnd(5);let d='';for(let i=0;i<36;i++){const a=i/36*Math.PI*2,R=(i%2?46.5:49)+(r()-.5)*1.4;d+=(i?'L':'M')+(50+R*Math.cos(a)).toFixed(1)+' '+(50+R*Math.sin(a)).toFixed(1);}return MC.s=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${d}Z" fill="currentColor"/></svg>`;}
+function refreshStage(k){const el=$('stg');if(!el)return;const l=curLook(),key=l+k+lang;if(el.dataset.h===key)return;el.dataset.h=key;el.innerHTML=l==='base'?'':`<p class="say ${l}">${SAY[l][lang][k]||''}</p>${mascot(l,'open')}`;}
+function headHTML(){const t=T(),l=curLook(),tr=`<div class="tr"><button class="chip" data-a="profile" id="pc" aria-label="${t.profA}"></button>${langBtn()}</div>`;if(l==='base')return `<div class="top"><h1>${t.title}</h1>${tr}</div>`;return `<header class="poster ${l}"><div class="pt"><h1>${t.title}</h1><p class="say ${l}" id="say"></p></div><div class="pm"><div id="pmm"></div><div class="stamp">${stampSVG()}<span class="sl">${t.now}</span><span class="sv" id="stv"></span></div></div></header>${tr.replace('class="tr"','class="tr ptr"')}`;}
+function poster(r){const say=$('say');if(!say)return;const l=curLook(),k=r.W<=0?'late':r.counts.some(n=>n>0)?'more':'stop',st=k==='more'?'open':'sleep',m=$('pmm');say.textContent=SAYR[l][lang][k];if(m.dataset.st!==st){m.innerHTML=mascot(l,st);m.dataset.st=st;}$('stv').textContent=pmf(r.cur);}
+function steps(){const s=[];if(Z.kind!=='evening'){s.push('age','sex','height','weight');}if(Z.kind!=='profile'){s.push('food','already');if(Z.already)s.push('drinks');s.push('bed');}return s;}
+function startWiz(kind){hideToast();when=0;Z={kind,i:0,ageTouched:!!S.p,p:S.p?{...S.p}:{sex:null,age:30,h:null,w:null},food:null,already:null,cnt:{},since:null,bed:null};renderWiz();}
+function defBed(now){const d=new Date(now);d.setHours(24,0,0,0);let b=d.getTime();if(b-now<1.5*H||b-now>14*H)b=Math.ceil((now+2*H)/Q)*Q;return b;}
+function sdef(k){
+  const now=Date.now(),P=Z.p,t=T();
+  if(k==='age')return{q:t.ageQ,hint:t.ageH,min:18,max:90,val:P.age??30,set:v=>P.age=v,show:v=>v,u:t.ageU,lo:'18',hi:'90',aria:t.ageA,onInput:()=>{Z.ageTouched=true;applyLook();refreshStage('age');}};
+  if(k==='height')return{q:t.hQ,hint:t.hH,min:140,max:210,val:P.h??(P.sex==='f'?166:178),set:v=>P.h=v,show:v=>v,u:'cm',lo:'140 cm',hi:'210 cm',aria:t.hA};
+  if(k==='weight')return{q:t.wQ,hint:t.wH,min:40,max:160,val:P.w??(P.sex==='f'?64:80),set:v=>P.w=v,show:v=>v,u:'kg',lo:'40 kg',hi:'160 kg',aria:t.wA};
+  if(k==='since'){const q=Math.floor(now/Q)*Q,at=v=>q-(48-v)*Q;if(Z.since==null||Z.since<q-12*H||Z.since>q)Z.since=q-2*H;return{min:0,max:48,val:48-Math.round((q-Z.since)/Q),set:v=>Z.since=at(v),show:v=>hmBig(at(v)),sub:v=>v===48?t.justNow:t.ago(dur(now-at(v))),u:'',lo:hm(q-12*H),hi:t.now,aria:t.sinceA,vt:v=>hm(at(v))+t.clock};}
+  const q=Math.ceil(now/Q)*Q,at=v=>q+v*Q;
+  if(Z.bed==null||Z.bed<q||Z.bed>q+14*H)Z.bed=defBed(now);
+  return{q:t.bedQ,hint:t.bedH,min:0,max:56,val:Math.round((Z.bed-q)/Q),set:v=>Z.bed=at(v),show:v=>hmBig(at(v)),sub:v=>t.inT(dur(at(v)-now)),u:'',lo:hm(q),hi:hm(q+56*Q),aria:t.bedA,vt:v=>hm(at(v))+t.clock};
+}
+const sl=(f,inner)=>`${inner?'':`<h1>${f.q}</h1><p class="hint">${f.hint}</p>`}<div class="val${inner?' sm':''}"><output id="sv"></output>${f.u?`<span>${f.u}</span>`:''}</div>${f.sub?'<div class="sub" id="su"></div>':''}<div class="sl"><button class="ib" data-a="dec" aria-label="${T().less}">−</button><input type="range" id="sl" min="${f.min}" max="${f.max}" step="1" value="${f.val}" aria-label="${f.aria}"><button class="ib" data-a="inc" aria-label="${T().more}">+</button></div><div class="scale"><span>${f.lo}</span><span>${f.hi}</span></div>`;
+function bindSl(f){const s=$('sl'),o=$('sv'),su=$('su');const u=()=>{const v=+s.value;f.set(v);o.innerHTML=f.show(v);if(su)su.textContent=f.sub(v);paint(s);s.setAttribute('aria-valuetext',f.vt?f.vt(v):f.show(v)+' '+f.u);};s.addEventListener('input',()=>{u();if(f.onInput)f.onInput();});u();}
+
+function renderWiz(){
+  view='wiz';applyLook();
+  const st=steps(),t=T();Z.i=cl(Z.i,0,st.length-1);
+  const k=st[Z.i],back=Z.i>0||(Z.kind!=='all'&&live());
+  let h='',cta='',f=null;
+  if(k==='sex'){
+    h=`<h1>${t.sexQ}</h1><p class="hint">${t.sexH}</p><div class="tiles two">${['m','f'].map(v=>`<button class="tile${Z.p.sex===v?' sel':''}" data-a="sex" data-v="${v}">${SEX[v]}<b>${t[v]}</b></button>`).join('')}</div>`;
+  }else if(k==='food'){
+    h=`<h1>${t.foodQ}</h1><p class="hint">${t.foodH}</p><div class="tiles one">${FOODS.map(v=>`<button class="tile${Z.food===v?' sel':''}" data-a="food" data-v="${v}">${ICO[v]}<span><b>${t.food[v][0]}</b><small>${t.food[v][1]}</small></span></button>`).join('')}</div>${Z.kind==='evening'&&S.p?`<p class="ptag"><span>${t.prof} ${t.ptext(S.p)}</span><button class="link" data-a="editp">${t.change}</button></p>`:''}`;
+  }else if(k==='already'){
+    h=`<h1>${t.alQ}</h1><p class="hint">${t.alH}</p><div class="tiles two"><button class="tile${Z.already===false?' sel':''}" data-a="already" data-v="0"><svg viewBox="0 0 22 30" width="44" height="60" aria-hidden="true"><use href="#g-empty"/></svg><b>${t.alNo}</b></button><button class="tile${Z.already?' sel':''}" data-a="already" data-v="1">${glass(byId.get('seidl'),60)}<b>${t.alYes}</b></button></div>`;
+  }else if(k==='drinks'){
+    f=sdef('since');
+    h=`<h1>${t.drQ}</h1><p class="hint">${t.drH}</p><div class="dg">${DR.map(d=>`<div class="dt" id="dt-${d.id}"><button class="add" data-a="add" data-v="${d.id}" aria-label="${t.addA(dn(d),dss(d))}">${glass(d,Math.round(d.h*1.2))}<b>${dn(d)}</b><small>${dss(d)}</small></button><span class="badge"></span><button class="minus" data-a="sub" data-v="${d.id}" aria-label="${t.subA(dn(d))}"><span>−</span></button></div>`).join('')}</div><div class="since"><div class="lab">${t.since}</div>${sl(f,true)}</div>`;
+    cta='<button class="btn" data-a="next" id="dn"></button>';
+  }else{
+    f=sdef(k);h=sl(f,false);
+    cta=`<button class="btn" data-a="next">${k==='bed'?t.calc:t.next}</button>`;
+  }
+  app.innerHTML=`<div class="wz"><div class="wtop">${back?`<button class="ib" data-a="back" aria-label="${t.back}">${CHEV}</button>`:'<span class="ib ghost"></span>'}<div class="prog" style="--pp:${st.length>1?(Z.i/(st.length-1)).toFixed(3):0}" role="progressbar" aria-label="${t.prog}" aria-valuemin="1" aria-valuemax="${st.length}" aria-valuenow="${Z.i+1}">${st.map((_,j)=>`<i class="${j<Z.i?'on':j===Z.i?'on cur':''}"></i>`).join('')}</div>${langBtn()}</div><div class="body">${h}</div><div class="stage" id="stg"></div>${cta?`<div class="cta">${cta}</div>`:''}${foot()}</div>`;
+  if(f)bindSl(f);
+  if(k==='drinks')updDT();
+  refreshStage(k);
+}
+function updDT(){let tot=0;for(const d of DR){const c=Z.cnt[d.id]||0,el=$('dt-'+d.id),b=el.querySelector('.badge');tot+=c;el.classList.toggle('has',c>0);b.textContent=c;b.hidden=!c;el.querySelector('.minus').hidden=!c;}$('dn').textContent=tot?T().next:T().none2;}
+function next(){const st=steps();if(st[Z.i]==='age')Z.ageTouched=true;if(Z.i<st.length-1){Z.i++;renderWiz();scrollTo(0,0);}else finish();}
+function wizAct(a,v){
+  const k=steps()[Z.i];
+  if(a==='back'){if(Z.i>0){Z.i--;renderWiz();}else if(live())showRes();return;}
+  if(a==='sex'){Z.p.sex=v;return next();}
+  if(a==='food'){Z.food=v;return next();}
+  if(a==='already'){Z.already=v==='1';if(!Z.already)Z.cnt={};return next();}
+  if(a==='add'||a==='sub'){Z.cnt[v]=Math.max(0,(Z.cnt[v]||0)+(a==='add'?1:-1));return updDT();}
+  if(a==='inc'||a==='dec'){const s=$('sl');s.value=+s.value+(a==='inc'?1:-1);s.dispatchEvent(new Event('input'));return;}
+  if(a==='editp'){Z.kind='all';Z.i=0;return renderWiz();}
+  if(a==='next'){if(k==='drinks'&&!DR.some(d=>Z.cnt[d.id])){Z.already=false;return renderWiz();}return next();}
+}
+function finish(){
+  const now=Date.now();
+  if(Z.kind!=='evening')S.p={sex:Z.p.sex,age:Z.p.age??30,h:Z.p.h,w:Z.p.w};
+  if(Z.kind==='profile'){save();return live()?showRes():startWiz('evening');}
+  const ids=[],pools=DR.map(d=>Array(Z.already?(Z.cnt[d.id]||0):0).fill(d.id));
+  while(pools.some(x=>x.length))for(const x of pools)if(x.length)ids.push(x.pop());
+  const t0=Math.min(Z.since??now,now),sp=now-t0;
+  S.e={food:Z.food||'none',bed:Z.bed,at:now,drinks:ids.map((id,j)=>({id,t:Math.round(t0+sp*j/ids.length)})),rep:0};
+  save();showRes();flush();
+}
+
+function showRes(){
+  view='res';Z=null;prev='';applyLook();
+  const t=T();
+  app.innerHTML=`${headHTML()}
+<div class="layout">
+<div class="side"><section class="card" aria-labelledby="bl">
+<div class="lab" id="bl">${t.bedL}</div>
+<div class="bt"><output id="bv"></output><span id="bi"></span></div>
+<input type="range" id="bed" min="0" max="56" step="1" aria-labelledby="bl">
+<p class="stat" id="st"></p>
+<div class="ends" id="en"></div>
+<div class="strip" id="sp" role="img"></div>
+<div class="legend" id="lg"></div>
+<div id="wn"></div>
+</section><div id="cs"></div></div>
+<section class="board" aria-labelledby="bh">
+<h2 id="bh">${t.boardH}</h2>
+<p class="hint" id="bs"></p>
+<div class="when" role="group" aria-labelledby="wl"><span class="lab" id="wl">${t.when}</span><div class="pills">${[0,15,30,60].map((m,i)=>`<button class="pill" data-a="when" data-v="${m}">${t.pills[i]}</button>`).join('')}</div></div>
+<div class="rows" id="rw"></div>
+<p class="note" id="pn" hidden></p>
+</section>
+<div class="side">
+<section class="card"><h2>${t.logH}</h2><div id="lo"></div></section>
+<section class="card"><h2>${t.setH}</h2>
+<p class="lab" style="margin:14px 0 0">${t.eaten}</p>
+<div class="segc" id="sf">${FOODS.map(v=>`<button data-a="rfood" data-v="${v}">${t.food[v][2]}</button>`).join('')}</div>
+<p class="lab" style="margin:0">${t.calcL}</p>
+<div class="segc" id="sm"><button data-a="mode" data-v="safe">${t.safe}<small>${t.perH(NF.format(.1))}</small></button><button data-a="mode" data-v="avg">${t.avg}<small>${t.perH(NF.format(.15))}</small></button></div>
+<p class="lab" style="margin:0">${t.langL}</p>
+<div class="segc" id="sg"><button data-a="setlang" data-v="de" lang="de">Deutsch</button><button data-a="setlang" data-v="en" lang="en">English</button></div>
+${statsOn()?`<p class="lab" style="margin:0">${t.statL}</p><div class="segc" id="sst"><button data-a="stat" data-v="yes">${t.on}</button><button data-a="stat" data-v="no">${t.off}</button></div>`:''}<div class="acts"><button class="chip" data-a="profile">${t.editP}</button><button class="chip" data-a="reset">${t.newE}</button></div>
+<div class="confirm" id="cf" hidden><span>${t.conf}</span><button class="chip solid" data-a="reset-yes">${t.yes}</button><button class="chip" data-a="reset-no">${t.cancel}</button></div>
+</section>
+<details class="card info"><summary>${t.infoS}</summary><ul>${t.info.map(x=>`<li>${x}</li>`).join('')}</ul><p>${t.infoP}</p></details>
+</div>
+</div>${foot()}`;
+  const s=$('bed');
+  s.addEventListener('input',()=>{S.e.bed=bedQ0+(+s.value)*Q;save();update();});
+  update();
+}
+
+function update(){
+  if(view!=='res')return;
+  if(!live())return startWiz('evening');
+  const now=Date.now(),p=S.p,e=S.e,r=calc(p,e,S.mode,now),W=r.W,s=$('bed'),t=T();
+  $('pc').textContent=t.ptext(p);
+  poster(r);
+  if(document.activeElement!==s){bedQ0=Math.ceil(now/Q)*Q;s.value=cl(Math.round((e.bed-bedQ0)/Q),0,56);}
+  paint(s);s.setAttribute('aria-valuetext',hm(e.bed)+t.clock);
+  $('bv').innerHTML=hmBig(e.bed);
+  $('bi').textContent=W>0?t.inT(dur(W)):t.passed;
+  let lab=feel(r.cur);if(r.cur<.05&&r.peak>=.05)lab=t.notYet;
+  $('st').innerHTML=r.comm<.005?t.sober0(pmf(0)):t.stat(pmf(r.cur),lab,r.peak>r.cur+.02?pmf(r.peak):'',hm(r.sober));
+  const segs=[];
+  if(W>0){const a=Math.max(0,r.sober-now),fr=Math.max(0,W-BUF*M-a),pu=W-a-fr;
+    if(a>W)segs.push({k:'x',ms:W,t:t.soberAt(hm(r.sober))});
+    else{if(a>0)segs.push({k:'a',ms:a,t:t.until(hm(r.sober))});if(fr>0)segs.push({k:'f',ms:fr,t:dur(fr)});if(pu>0)segs.push({k:'p',ms:pu,t:dur(pu)});}}
+  const sp=$('sp');
+  $('en').hidden=sp.hidden=!segs.length;
+  $('en').innerHTML=`<span>${t.endL(hm(now))}</span><span>${t.endR(hm(e.bed))}</span>`;
+  sp.innerHTML=segs.map(g=>`<div class="blk k-${g.k}" style="flex:${(g.ms/W).toFixed(4)} 1 0"><span>${g.t}</span></div>`).join('');
+  sp.setAttribute('aria-label',t.stripA+segs.map(g=>t.seg[g.k]+' '+g.t).join(', '));
+  const fit=[...sp.children].map(el=>el.scrollWidth<=el.clientWidth+1);
+  [...sp.children].forEach((el,i)=>el.classList.toggle('nl',!fit[i]));
+  $('lg').innerHTML=segs.length?segs.map((g,i)=>`<span><i class="k-${g.k}"></i>${t.seg[g.k]}${fit[i]?'':' '+g.t}</span>`).join(''):`<span>${t.bedPassed(r.comm>0?hm(r.sober):'')}</span>`;
+  $('wn').innerHTML=Math.max(r.cur,r.peak)>=1.5?`<p class="warn">${t.warn}</p>`:'';
+  const any=r.counts.some(n=>n>0);
+  $('bs').textContent=W<=0?t.bsPassed:any?t.bsAny(hm(e.bed)):r.comm>0?t.bsNone(hm(e.bed),hm(r.sober)):t.bsShort(hm(e.bed));
+  const rows=DR.map((d,i)=>{const n=r.counts[i],c=pm(d.g,p,e.food),had=e.drinks.filter(x=>x.id===d.id).length;return{d,n,sh:Math.min(n,d.cap),txt:t.rowT(ds(d),dur(c/r.beta*H),had)};});
+  const sig=rows.map(o=>o.n+'#'+o.txt).join('|'),rw=$('rw');
+  if(sig!==prev){
+    const old=prev?prev.split('|').map(x=>parseInt(x,10)):null,ae=document.activeElement,fid=rw.contains(ae)?ae.dataset.id:null;
+    rw.innerHTML=rows.map(o=>`<button class="row${o.n?'':' zero'}" data-a="log" data-id="${o.d.id}" aria-label="${t.rowA(dn(o.d),o.n)}"><span class="nm"><b>${dn(o.d)}</b><small>${o.txt}</small></span><span class="gl">${o.n?Array(o.sh).fill(glass(o.d)).join('')+(o.n>o.sh?`<span class="more">+${o.n-o.sh}</span>`:''):glass(o.d)}</span><span class="n">${o.n}</span></button>`).join('');
+    if(old)rows.forEach((o,i)=>{if(old[i]!==o.n)rw.children[i].querySelector('.n').classList.add('pop');});
+    if(fid)rw.querySelector(`[data-id="${fid}"]`)?.focus();
+    prev=sig;
+  }
+  const all=r.comm+r.X;
+  $('pn').hidden=!(any&&all>=.8);
+  $('pn').textContent=t.pace(pmf(all));
+  const L=e.drinks.map((x,k)=>({...x,k})).sort((a,b)=>b.t-a.t);
+  $('lo').innerHTML=L.length?`<ul class="log">${L.map(x=>{const d=byId.get(x.id);return`<li><span class="t">${hm(x.t)}</span><span>${dn(d)}</span><span class="pp">+${pmf(pm(d.g,p,e.food))}</span><button class="ib" data-a="del" data-v="${x.k}" aria-label="${t.delA(dn(d),hm(x.t))}">×</button></li>`;}).join('')}</ul><p class="tot">${t.tot(L.length,Math.round(L.reduce((a,x)=>a+byId.get(x.id).g,0)))}</p>`:`<p class="empty">${t.empty}</p>`;
+  document.querySelectorAll('#sf button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===e.food));
+  document.querySelectorAll('#sm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mode));
+  document.querySelectorAll('#sg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lang));
+  document.querySelectorAll('.when .pill').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===when));
+  document.querySelectorAll('#sst button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(S.consent||'no')));
+  const cs=$('cs'),ch=statsOn()&&S.consent==null?consentHTML():'';if(cs&&cs.dataset.h!==ch){cs.innerHTML=ch;cs.dataset.h=ch;}
+  flush();
+}
+
+function toast(msg,undo=true){TO.innerHTML='<span></span>'+(undo?'<button data-a="undo"></button>':'');TO.firstChild.textContent=msg;if(undo)TO.lastChild.textContent=T().undo;TO.classList.add('on');clearTimeout(tt);tt=setTimeout(hideToast,6000);}
+function hideToast(){TO.classList.remove('on');}
+function setLang(l){if(!LANGS.includes(l))return;lang=l;S.lang=l;save();applyLang();hideToast();if(view==='wiz')renderWiz();else if(view==='res')showRes();}
+function resAct(a,v,b){
+  const e=S.e;if(!e)return;
+  if(a==='log'){const d=byId.get(b.dataset.id);if(!d)return;const x={id:d.id,t:Date.now()-when*M,a:Date.now()};e.drinks.push(x);lastAdd=x;when=0;save();update();setTimeout(flush,8600);return toast(T().logged(dn(d),hm(x.t)));}
+  if(a==='undo'){const k=e.drinks.indexOf(lastAdd);if(k>=0)e.drinks.splice(k,1);lastAdd=null;save();hideToast();return update();}
+  if(a==='when'){when=+v;return update();}
+  if(a==='del'){e.drinks.splice(+v,1);save();return update();}
+  if(a==='rfood'){e.food=v;save();return update();}
+  if(a==='mode'){S.mode=v;save();return update();}
+  if(a==='cage'){S.ag=S.ag===v?null:v;save();return update();}
+  if(a==='cyes'){S.consent='yes';save();update();return toast(T().thanks,false);}
+  if(a==='cno'){S.consent='no';S.ag=null;save();return update();}
+  if(a==='stat'){S.consent=v==='yes'?'yes':'no';if(S.consent==='no')S.ag=null;save();return update();}
+  if(a==='profile')return startWiz('profile');
+  if(a==='reset'||a==='reset-no'){$('cf').hidden=a==='reset-no';return;}
+  if(a==='reset-yes'){S.e=null;save();return startWiz('evening');}
+}
+
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;if(a==='lang')return setLang(lang==='de'?'en':'de');if(a==='setlang')return setLang(v);if(view==='wiz')wizAct(a,v);else resAct(a,v,b);});
+setInterval(update,20000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else update();});
+addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(update,120);});
+if(!S.p)startWiz('all');else if(!live())startWiz('evening');else showRes();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(_){}}
+}
+</script>
+</body>
+</html>
